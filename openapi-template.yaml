@@ -1,0 +1,229 @@
+openapi: 3.0.3
+
+info:
+  title: Nome da API
+  description: >
+    Descrição geral da API. Explique brevemente seu objetivo,
+    funcionalidades principais e público-alvo.
+  version: 1.0.0
+  contact:
+    name: Nome da Equipe
+    email: contato@empresa.com
+    url: https://empresa.com
+
+servers:
+  - url: https://api-dev.seuprojeto.com
+    description: Ambiente de Desenvolvimento
+  - url: https://api-hml.seuprojeto.com
+    description: Ambiente de Homologação
+  - url: https://api.seuprojeto.com
+    description: Ambiente de Produção
+
+tags:
+  - name: Usuarios
+    description: Operações relacionadas à entidade Usuário
+  - name: Autenticação
+    description: Endpoints de login e autorização
+
+externalDocs:
+  description: Documentação Técnica Adicional
+  url: https://docs.seuprojeto.com
+
+paths:
+  /usuarios:
+    get:
+      tags:
+        - Usuarios
+      summary: Lista usuários
+      description: Retorna uma lista paginada de usuários.
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Lista de usuários retornada com sucesso.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Usuario'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    post:
+      tags:
+        - Usuarios
+      summary: Cria um novo usuário
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UsuarioCreate'
+      responses:
+        '201':
+          description: Usuário criado com sucesso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Usuario'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /usuarios/{id}:
+    get:
+      tags:
+        - Usuarios
+      summary: Busca usuário por ID
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+      responses:
+        '200':
+          description: Usuário encontrado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Usuario'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    put:
+      tags:
+        - Usuarios
+      summary: Atualiza um usuário por ID
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UsuarioUpdate'
+      responses:
+        '200':
+          description: Usuário atualizado com sucesso.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    delete:
+      tags:
+        - Usuarios
+      summary: Remove um usuário por ID
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+      responses:
+        '204':
+          description: Usuário deletado com sucesso.
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+components:
+
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    Page:
+      name: page
+      in: query
+      description: Número da página
+      required: false
+      schema:
+        type: integer
+        default: 1
+
+    Limit:
+      name: limit
+      in: query
+      description: Itens por página
+      required: false
+      schema:
+        type: integer
+        default: 10
+
+    IdPath:
+      name: id
+      in: path
+      description: ID do recurso
+      required: true
+      schema:
+        type: string
+
+  responses:
+    BadRequest:
+      description: Requisição inválida
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    NotFound:
+      description: Recurso não encontrado
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    InternalServerError:
+      description: Erro interno no servidor
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+  schemas:
+    Usuario:
+      type: object
+      properties:
+        id:
+          type: string
+          example: "87asd7a-12312-sda81"
+        nome:
+          type: string
+          example: "Marcus Vinicius"
+        email:
+          type: string
+          example: "email@teste.com"
+        criadoEm:
+          type: string
+          format: date-time
+      required:
+        - id
+        - nome
+        - email
+
+    UsuarioCreate:
+      type: object
+      properties:
+        nome:
+          type: string
+        email:
+          type: string
+      required:
+        - nome
+        - email
+
+    UsuarioUpdate:
+      type: object
+      properties:
+        nome:
+          type: string
+        email:
+          type: string
+
+    Error:
+      type: object
+      properties:
+        message:
+          type: string
+          example: "Ocorreu um erro inesperado."
+        code:
+          type: integer
